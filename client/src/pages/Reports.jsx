@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, Users, FolderKanban, DollarSign, BarChart3, Download, Wallet } from "lucide-react";
+import { FileText, Users, FolderKanban, DollarSign, BarChart3, Download, Wallet, AlertCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import * as reportService from "../services/reportService";
 
@@ -7,6 +7,7 @@ const reports = [
   { id: "clients", label: "Client Report", desc: "All clients with contact info and status", icon: Users, action: reportService.downloadClientReport },
   { id: "projects", label: "Project Report", desc: "All projects with progress and priority", icon: FolderKanban, action: reportService.downloadProjectReport },
   { id: "revenue", label: "Revenue Report", desc: "All invoices with payment status", icon: DollarSign, action: reportService.downloadRevenueReport },
+  { id: "pending-payments", label: "Pending Payment Report", desc: "Unsettled invoices with remaining balance due, sorted by due date", icon: AlertCircle, action: reportService.downloadPendingPaymentReport },
   { id: "analytics", label: "Analytics Summary", desc: "Revenue, expenses, and profit overview", icon: BarChart3, action: reportService.downloadAnalyticsReport },
   { id: "attendance", label: "Total Employee Salary Report", desc: "Every employee's attendance + calculated salary for this month", icon: Wallet, action: reportService.downloadAttendanceReport },
 ];

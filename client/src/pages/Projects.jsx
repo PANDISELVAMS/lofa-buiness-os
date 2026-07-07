@@ -112,7 +112,7 @@ const Projects = () => {
       toast.success("Project deleted");
       fetchProjects(statusFilter);
     } catch (err) {
-      toast.error("Failed to delete project");
+      toast.error(err.response?.data?.message || "Failed to delete project");
     }
   };
 
@@ -138,44 +138,57 @@ const Projects = () => {
       ) : projects.length === 0 ? (
         <div className="card p-10 text-center text-slate-400">No projects found.</div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <div key={p._id} className="card p-5">
-              <div className="flex items-start justify-between">
-                <Link to={`/projects/${p._id}`} className="font-medium hover:text-brand-purple">
-                  {p.projectName}
-                </Link>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusColor[p.status]}`}>{p.status}</span>
-              </div>
-              <p className="mt-1 text-sm text-slate-400">{p.client?.name || "No client"}</p>
-
-              <div className="mt-4">
-                <div className="mb-1 flex justify-between text-xs text-slate-500">
-                  <span>Progress</span>
-                  <span>{p.progress}%</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-white/5">
-                  <div className="h-1.5 rounded-full bg-brand-purple" style={{ width: `${p.progress}%` }} />
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between text-xs">
-                <span className={`font-medium ${priorityColor[p.priority]}`}>{p.priority} priority</span>
-                <span className="text-slate-500">
-                  {p.deadline ? new Date(p.deadline).toLocaleDateString() : "No deadline"}
-                </span>
-              </div>
-
-              <div className="mt-4 flex justify-end gap-2 border-t border-white/5 pt-3">
-                <button onClick={() => openEditModal(p)} className="rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100">
-                  <Pencil size={15} />
-                </button>
-                <button onClick={() => handleDelete(p._id)} className="rounded-md p-1.5 text-slate-400 hover:bg-red-500/10 hover:text-red-400">
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/5 text-slate-400">
+                <th className="px-5 py-3 font-medium">Project</th>
+                <th className="px-5 py-3 font-medium">Client</th>
+                <th className="px-5 py-3 font-medium">Progress</th>
+                <th className="px-5 py-3 font-medium">Priority</th>
+                <th className="px-5 py-3 font-medium">Deadline</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map((p) => (
+                <tr key={p._id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
+                  <td className="px-5 py-3.5">
+                    <Link to={`/projects/${p._id}`} className="font-medium hover:text-brand-purple">
+                      {p.projectName}
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3.5 text-slate-400">{p.client?.name || "—"}</td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-20 rounded-full bg-white/5">
+                        <div className="h-1.5 rounded-full bg-brand-purple" style={{ width: `${p.progress}%` }} />
+                      </div>
+                      <span className="text-xs text-slate-400">{p.progress}%</span>
+                    </div>
+                  </td>
+                  <td className={`px-5 py-3.5 font-medium ${priorityColor[p.priority]}`}>{p.priority}</td>
+                  <td className="px-5 py-3.5 text-slate-400">
+                    {p.deadline ? new Date(p.deadline).toLocaleDateString() : "—"}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusColor[p.status]}`}>{p.status}</span>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => openEditModal(p)} className="rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100">
+                        <Pencil size={15} />
+                      </button>
+                      <button onClick={() => handleDelete(p._id)} className="rounded-md p-1.5 text-slate-400 hover:bg-red-500/10 hover:text-red-400">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 

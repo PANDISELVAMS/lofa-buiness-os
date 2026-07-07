@@ -112,8 +112,45 @@ export const getAnalyticsReport = asyncHandler(async (req, res) => {
   );
 });
 
-// @desc    Attendance & salary report for ALL employees for a given month (admin/manager)
-// @route   GET /api/reports/attendance?month=&year=
+// @desc    Pending Payment Report - every unsettled invoice (Pending/Overdue/Partial)
+//          with its remaining balance, so collections follow-up has one clean list.
+// @route   GET /api/reports/pending-payments
+export const getPendingPaymentReport = asyncHandler(async (req, res) => {
+  const orgId = req.user.organization;
+  const [invoices, organization] = await Promise.all([
+    Invoice.find({ organization: orgId, status: { $in: ["Pending", "Overdue", "Partial"] } })
+      .populate("client", "name company email phone")
+      .sort({ dueDate: 1 }),
+    Organization.findById(orgId),
+  ]);
+
+  const totalOutstanding = invoices.reduce((sum, i) => sum + (i.amount - i.amountPaid), 0);
+
+  generateReportPDF(
+    {
+      title: "Pending Payment Report",
+      owner: organization,
+      summaryLines: [
+        `Total Outstanding: $${totalOutstanding.toFixed(2)}`,
+        `Unsettled Invoices: ${invoices.length}`,
+      ],
+      columns: ["Invoice #", "Client", "Total", "Paid", "Remaining", "Due Date", "Status"],
+      columnWidths: [14, 22, 13, 13, 14, 14, 10],
+      align: ["left", "left", "right", "right", "right", "right", "center"],
+      rows: invoices.map((i) => [
+        i.invoiceNumber,
+        i.client?.name || "-",
+        `$${i.amount.toFixed(2)}`,
+        `$${i.amountPaid.toFixed(2)}`,
+        `$${(i.amount - i.amountPaid).toFixed(2)}`,
+        new Date(i.dueDate).toLocaleDateString(),
+        i.status,
+      ]),
+    },
+    res,
+    "pending-payment-report"
+  );
+});
 export const getAttendanceReport = asyncHandler(async (req, res) => {
   const orgId = req.user.organization;
   const now = new Date();

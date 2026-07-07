@@ -14,5 +14,6 @@ const downloadPDF = async (endpoint, filename) => {
 export const downloadClientReport = () => downloadPDF("/reports/clients", "client-report");
 export const downloadProjectReport = () => downloadPDF("/reports/projects", "project-report");
 export const downloadRevenueReport = () => downloadPDF("/reports/revenue", "revenue-report");
+export const downloadPendingPaymentReport = () => downloadPDF("/reports/pending-payments", "pending-payment-report");
 export const downloadAnalyticsReport = () => downloadPDF("/reports/analytics", "analytics-report");
 export const downloadAttendanceReport = () => downloadPDF("/reports/attendance", "attendance-report");
