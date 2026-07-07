@@ -19,7 +19,7 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     projectsByStatus,
     recentProjects,
     recentClients,
-    paidInvoices,
+    collectedAgg,
     pendingInvoices,
     expenses,
   ] = await Promise.all([
@@ -31,18 +31,20 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     ]),
     Project.find({ organization: ownerId }).sort({ createdAt: -1 }).limit(5).populate("client", "name"),
     Client.find({ organization: ownerId }).sort({ createdAt: -1 }).limit(5),
+    // Revenue = actual money collected (amountPaid) across ALL invoices, regardless
+    // of current status - a "Partial" invoice's collected portion still counts.
     Invoice.aggregate([
-      { $match: { organization: ownerId, status: "Paid" } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
+      { $match: { organization: ownerId } },
+      { $group: { _id: null, total: { $sum: "$amountPaid" } } },
     ]),
     Invoice.aggregate([
-      { $match: { organization: ownerId, status: { $in: ["Pending", "Overdue"] } } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
+      { $match: { organization: ownerId, status: { $in: ["Pending", "Overdue", "Partial"] } } },
+      { $group: { _id: null, total: { $sum: { $subtract: ["$amount", "$amountPaid"] } } } },
     ]),
     Expense.aggregate([{ $match: { organization: ownerId } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
   ]);
 
-  const revenue = paidInvoices[0]?.total || 0;
+  const revenue = collectedAgg[0]?.total || 0;
   const pendingPayments = pendingInvoices[0]?.total || 0;
   const totalExpenses = expenses[0]?.total || 0;
   const profit = revenue - totalExpenses;
